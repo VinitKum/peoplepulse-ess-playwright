@@ -1,0 +1,115 @@
+
+name: PeoplePulse ESS - Playwright Regression
+
+on:
+  push:
+    branches: [main]
+
+  pull_request:
+    branches: [main]
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-regression:
+    name: ESS UI, API and Database Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      # 1. Checkout Playwright automation repository
+      - name: Checkout Playwright Framework
+        uses: actions/checkout@v7
+
+      # 2. Checkout ESS application repository
+      - name: Checkout ESS Application
+        uses: actions/checkout@v7
+        with:
+          repository: VinitKum/peoplepulse-ess-portal
+          ref: main
+          path: ess-portal
+
+      # 3. Configure Node.js
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            ess-portal/package-lock.json
+            ess-portal/client/package-lock.json
+            ess-portal/server/package-lock.json
+
+      # 4. Install Playwright framework dependencies
+      - name: Install Automation Dependencies
+        run: npm ci
+
+      # 5. Install ESS root dependencies
+      # Ignore lifecycle scripts because the root package
+      # has an install script that separately installs the client.
+      - name: Install ESS Root Dependencies
+        run: npm ci --prefix ess-portal --ignore-scripts
+
+      # 6. Install frontend dependencies
+      - name: Install ESS Client Dependencies
+        run: npm ci --prefix ess-portal/client
+
+      # 7. Install backend dependencies, including better-sqlite3
+      - name: Install ESS Server Dependencies
+        run: npm ci --prefix ess-portal/server
+
+      # 8. Build React application
+      - name: Build ESS Frontend
+        run: npm run build --prefix ess-portal/client
+
+      # 9. Install Chromium and Linux dependencies
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # 10. Start frontend and backend
+      - name: Start ESS Application
+        run: |
+          npm run dev --prefix ess-portal > "$RUNNER_TEMP/ess-app.log" 2>&1 &
+          echo "ESS application startup initiated"
+
+      # 11. Wait until both services are ready
+      - name: Wait for ESS Application
+        shell: bash
+        run: |
+          for i in {1..60}; do
+            if curl -fsS http://localhost:4000/api/health >/dev/null &&
+               curl -fsS http://localhost:5173/ >/dev/null; then
+              echo "ESS backend and frontend are ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "ESS application failed to start"
+          cat "$RUNNER_TEMP/ess-app.log"
+          exit 1
+
+      # 12. Run the complete regression suite
+      - name: Execute Playwright Tests
+        env:
+          BASE_URL: http://localhost:5173
+          API_BASE_URL: http://localhost:4000
+          ESS_DB_PATH: ${{ github.workspace }}/ess-portal/server/data/ess.db
+        run: npx playwright test --project=chromium --workers=1
+
+      # 13. Publish reports even if tests fail
+      - name: Upload Playwright Reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: peoplepulse-playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 14

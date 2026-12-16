@@ -27,7 +27,7 @@ async navigate() {
             name: /Leave Management/
         });
 
-    console.log("Matching buttons:", await leaveButton.count());
+    //console.log("Matching buttons:", await leaveButton.count());
 
     await leaveButton.click();
 }

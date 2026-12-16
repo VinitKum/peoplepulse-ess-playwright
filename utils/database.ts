@@ -10,7 +10,11 @@ export interface LeaveRecord {
     status: string;
 }
 
-const DB_PATH = String.raw`D:\InterviewPrepration\Interview Questions and Answers\PlayWrightTypecriptFrameworkPracticeLab\ESS-Portal-Local-Project\ess-portal\server\data\ess.db`;
+const DB_PATH = process.env.ESS_DB_PATH;
+
+if (!DB_PATH) {
+    throw new Error("ESS_DB_PATH environment variable is not configured");
+}
 
 export function getLeaveById(id: number): LeaveRecord | undefined {
 

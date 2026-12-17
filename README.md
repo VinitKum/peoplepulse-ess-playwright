@@ -329,6 +329,7 @@ npm run report
 ## 10. GitHub Actions CI/CD
 
 The project uses GitHub Actions to execute automated regression tests on a GitHub-hosted Ubuntu runner.
+- Pull requests targeting the `main` branch trigger automated regression tests.
 
 Workflow file:
 

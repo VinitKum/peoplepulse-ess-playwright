@@ -1,3 +1,8 @@
+
+# PeoplePulse ESS – Playwright Automation
+
+[![Playwright Regression](https://github.com/VinitKum/peoplepulse-ess-playwright/actions/workflows/ess-playwright.yml/badge.svg?branch=main)](https://github.com/VinitKum/peoplepulse-ess-playwright/actions/workflows/ess-playwright.yml)
+
 # Playwright + TypeScript Interview Framework
 
 A practical starter framework for learning and interview preparation. It includes UI tests, API tests, Page Object Model, custom fixtures, JSON test data, multi-browser configuration, failure artifacts, and HTML reporting.

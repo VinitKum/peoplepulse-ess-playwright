@@ -1,9 +1,9 @@
 import { test, expect } from "@playwright/test";
 
-import { LoginPage } from "../pages/LoginPage";
-import { LeavePage } from "../pages/LeavePage";
+import { LoginPage } from "../../pages/LoginPage";
+import { LeavePage } from "../../pages/LeavePage";
 
-import { employeeCredentials } from "../test-data/credentials";
+import { employeeCredentials } from "../../test-data/credentials";
 
 function formatDate(date: Date): string {
     const year = date.getFullYear();

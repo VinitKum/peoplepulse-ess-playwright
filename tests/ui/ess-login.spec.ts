@@ -1,13 +1,13 @@
 
 import { test, expect } from "@playwright/test";
 
-import { LoginPage } from "../pages/LoginPage";
-import { DashboardPage } from "../pages/DashboardPage";
+import { LoginPage } from "../../pages/LoginPage";
+import { DashboardPage } from "../../pages/DashboardPage";
 
 import {
     employeeCredentials,
     invalidCredentials
-} from "../test-data/credentials";
+} from "../../test-data/credentials";
 
 
 // 1. Successful employee login

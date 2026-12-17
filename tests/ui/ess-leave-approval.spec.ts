@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 
-import { LoginPage } from "../pages/LoginPage";
-import { LeavePage } from "../pages/LeavePage";
-import { AdminLeavePage } from "../pages/AdminLeavePage";
-import { getLeaveByReason } from "../utils/database";
+import { LoginPage } from "../../pages/LoginPage";
+import { LeavePage } from "../../pages/LeavePage";
+import { AdminLeavePage } from "../../pages/AdminLeavePage";
+import { getLeaveByReason } from "../../utils/database";
 
     import {
             employeeCredentials,
             adminCredentials
-    } from "../test-data/credentials";
+    } from "../../test-data/credentials";
 
 
 function formatDate(date: Date): string {
